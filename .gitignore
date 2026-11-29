@@ -14,3 +14,7 @@ App_Data/*.bak
 **/App_Data/*.mdf
 **/App_Data/*.ldf
 **/App_Data/*.bak
+
+# Local Documentation (Kept on PC, ignored by Git)
+*DOCUMENTATION*
+*Documentation*
