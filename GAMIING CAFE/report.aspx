@@ -233,6 +233,22 @@
                 color: #ffffff !important;
             }
 
+            .report-table tfoot td {
+                background: #141f36 !important;
+                color: #ffffff !important;
+                font-weight: 700 !important;
+                font-size: 0.9rem !important;
+                padding: 13px 16px !important;
+                border-top: 2px solid rgba(56, 189, 248, 0.45) !important;
+                border-bottom: 2px solid rgba(56, 189, 248, 0.45) !important;
+                vertical-align: middle !important;
+                white-space: nowrap !important;
+            }
+
+            .report-table tfoot tr:hover td {
+                background: #182642 !important;
+            }
+
             .badge-status {
                 padding: 4px 10px;
                 border-radius: 6px;
@@ -310,6 +326,7 @@
             <!-- The GridView Table with Real Database Rows -->
             <div class="report-table-wrap">
                 <asp:GridView ID="gvReportData" runat="server" AutoGenerateColumns="true" CssClass="report-table" GridLines="None"
+                    ShowFooter="true"
                     EmptyDataText="No records found in this table." EmptyDataRowStyle-CssClass="empty-data-row" OnRowDataBound="gvReportData_RowDataBound">
                 </asp:GridView>
             </div>

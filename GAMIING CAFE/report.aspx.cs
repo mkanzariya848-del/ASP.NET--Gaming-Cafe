@@ -19,6 +19,10 @@ namespace GAMIING_CAFE
         SqlConnection con;
         SqlDataAdapter da;
         DataSet ds;
+        DataTable dtReport;
+        decimal totalVal1 = 0;
+        decimal totalVal2 = 0;
+        int totalRowCount = 0;
 
         ReportDocument cr = new ReportDocument();
 
@@ -209,8 +213,31 @@ namespace GAMIING_CAFE
             da.Fill(ds);
             con.Close();
 
+            dtReport = ds.Tables[0];
+            totalRowCount = dtReport.Rows.Count;
+            totalVal1 = 0;
+            totalVal2 = 0;
+
+            foreach (DataRow row in dtReport.Rows)
+            {
+                foreach (DataColumn c in dtReport.Columns)
+                {
+                    string cName = c.ColumnName.ToLower();
+                    if (cName == "total_amount" || cName == "price" || cName == "rate_per_hour" || cName == "entry_fee")
+                    {
+                        if (decimal.TryParse(row[c].ToString(), out decimal d))
+                            totalVal1 += d;
+                    }
+                    else if (cName == "prize_pool")
+                    {
+                        if (decimal.TryParse(row[c].ToString(), out decimal d2))
+                            totalVal2 += d2;
+                    }
+                }
+            }
+
             // 1. Bind the Live Data Table (GridView) immediately
-            gvReportData.DataSource = ds.Tables[0];
+            gvReportData.DataSource = dtReport;
             gvReportData.DataBind();
 
             // 2. Update Header Titles & Badges
@@ -381,6 +408,52 @@ namespace GAMIING_CAFE
                             {
                                 e.Row.Cells[i].Text = dt.ToString("dd-MMM-yyyy");
                             }
+                        }
+                    }
+                }
+            }
+            else if (e.Row.RowType == DataControlRowType.Footer)
+            {
+                for (int i = 0; i < e.Row.Cells.Count; i++)
+                {
+                    e.Row.Cells[i].Text = "";
+                }
+
+                string currentReport = Session["CurrentReport"] != null ? Session["CurrentReport"].ToString().ToLower() : "booking";
+
+                if (currentReport == "food")
+                    e.Row.Cells[0].Text = "<strong>Total (" + totalRowCount + " Items)</strong>";
+                else if (currentReport == "station")
+                    e.Row.Cells[0].Text = "<strong>Total (" + totalRowCount + " Stations)</strong>";
+                else if (currentReport == "user")
+                {
+                    e.Row.Cells[0].Text = "<strong>Total:</strong>";
+                    if (e.Row.Cells.Count > 1) e.Row.Cells[1].Text = "<strong style=\"color: #38bdf8;\">" + totalRowCount + " Registered Users</strong>";
+                }
+                else if (currentReport == "games")
+                {
+                    e.Row.Cells[0].Text = "<strong>Total:</strong>";
+                    if (e.Row.Cells.Count > 1) e.Row.Cells[1].Text = "<strong style=\"color: #38bdf8;\">" + totalRowCount + " Games Catalog</strong>";
+                }
+                else if (currentReport == "tournament")
+                    e.Row.Cells[0].Text = "<strong>Total (" + totalRowCount + " Tournaments)</strong>";
+                else if (currentReport == "billing")
+                    e.Row.Cells[0].Text = "<strong>Total Revenue (" + totalRowCount + " Bills)</strong>";
+                else
+                    e.Row.Cells[0].Text = "<strong>Grand Total (" + totalRowCount + " Bookings)</strong>";
+
+                if (dtReport != null)
+                {
+                    for (int i = 0; i < dtReport.Columns.Count && i < e.Row.Cells.Count; i++)
+                    {
+                        string col = dtReport.Columns[i].ColumnName.ToLower();
+                        if (col == "total_amount" || col == "price" || col == "rate_per_hour" || col == "entry_fee")
+                        {
+                            e.Row.Cells[i].Text = "<strong style=\"color: #38bdf8; font-size: 0.95rem;\">₹ " + totalVal1.ToString("N2") + "</strong>";
+                        }
+                        else if (col == "prize_pool")
+                        {
+                            e.Row.Cells[i].Text = "<strong style=\"color: #39ff14; font-size: 0.95rem;\">₹ " + totalVal2.ToString("N2") + "</strong>";
                         }
                     }
                 }
