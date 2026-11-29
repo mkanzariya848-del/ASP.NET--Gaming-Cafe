@@ -31,7 +31,10 @@ namespace GAMIING_CAFE
         void getcon()
         {
             con = new SqlConnection(s);
-            con.Open();
+            if (con.State == ConnectionState.Closed)
+            {
+                con.Open();
+            }
         }
 
         protected void Page_Init(object sender, EventArgs e)
@@ -39,6 +42,15 @@ namespace GAMIING_CAFE
             if (Session["CurrentReport"] != null)
             {
                 bindCrystalOnly(Session["CurrentReport"].ToString());
+            }
+        }
+
+        protected void Page_Unload(object sender, EventArgs e)
+        {
+            if (cr != null)
+            {
+                cr.Close();
+                cr.Dispose();
             }
         }
 
